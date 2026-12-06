@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", sans-serif;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --font-serif: "Playfair Display", serif;
+
+  --color-obsidian: #070B14;
+  --color-slateDeep: #0F172A;
+  --color-cardDark: #111827;
+  --color-tealGlow: #14B8A6;
+  --color-emeraldGlow: #10B981;
+  --color-cyanGlow: #06B6D4;
+  --color-goldAccent: #F59E0B;
+  --color-amberBright: #FACC15;
+}
+
+/* Base dark aesthetic & subtle architectural grid */
+body {
+  background-color: #070B14;
+  color: #F8FAFC;
+  overflow-x: hidden;
+}
+
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(20, 184, 166, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 184, 166, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Glassmorphism surface */
+.glass-card {
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(20, 184, 166, 0.38);
+  box-shadow: 0 20px 45px -15px rgba(6, 182, 212, 0.14);
+}
+
+/* Text gradients */
+.text-gradient-teal {
+  background: linear-gradient(135deg, #2DD4BF 0%, #38BDF8 50%, #34D399 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-gold {
+  background: linear-gradient(135deg, #FDE047 0%, #F59E0B 60%, #D97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Floating AI Assistant Golden Aura Radiating Keyframes */
+@keyframes goldenAuraPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+    box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75), 0 0 22px 4px rgba(245, 158, 11, 0.55);
+  }
+  60% {
+    transform: scale(1.55);
+    opacity: 0;
+    box-shadow: 0 0 0 18px rgba(250, 204, 21, 0), 0 0 36px 12px rgba(245, 158, 11, 0);
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes goldenButtonBreath {
+  0%, 100% {
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.55), 0 0 34px rgba(245, 158, 11, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 28px rgba(250, 204, 21, 0.9), 0 0 52px rgba(245, 158, 11, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.85);
+  }
+}
+
+.ai-fab-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid rgba(250, 204, 21, 0.75);
+  animation: goldenAuraPulse 2.8s infinite cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.ai-fab-ring-delayed {
+  animation-delay: 1.4s;
+}
+
+.ai-fab-core {
+  animation: goldenButtonBreath 3.2s infinite ease-in-out;
+}
+
+/* Interactive Invitation Demo: Velvet Curtains & Falling Petals */
+.curtain-left, .curtain-right {
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.curtains-open .curtain-left {
+  transform: translateX(-100%);
+}
+.curtains-open .curtain-right {
+  transform: translateX(100%);
+}
+
+@keyframes floatPetal {
+  0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+  20% { opacity: 0.85; }
+  100% { transform: translateY(270px) rotate(240deg); opacity: 0; }
+}
+
+.petal {
+  position: absolute;
+  width: 10px;
+  height: 14px;
+  background: radial-gradient(circle at 30% 30%, #93C5FD, #2563EB);
+  border-radius: 70% 0 70% 0;
+  pointer-events: none;
+  animation: floatPetal 4.5s linear infinite;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #070B14;
+}
+::-webkit-scrollbar-thumb {
+  background: #1E293B;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #14B8A6;
+}

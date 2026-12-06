@@ -1,0 +1,6 @@
+{
+  "name": "GenVentures Build",
+  "description": "GenVentures Build founded by Maryam Haque — Certified Web Developer, Digital Products Creator, and Automation Expert crafting bespoke websites, interactive digital invitations, and AI workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
