@@ -6,7 +6,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 type PortfolioCategory = 'all' | 'digital-products' | 'web-dev' | 'automation' | 'ai-agents';
-type ProjectKey = 'eqaib' | 'smartcart' | 'pipeline' | 'aida';
+type DetailKey =
+  | 'web-dev'
+  | 'digital-products'
+  | 'automation'
+  | 'ai-agents'
+  | 'valima-suite'
+  | 'eqaib'
+  | 'smartcart'
+  | 'pipeline'
+  | 'ai-concierge'
+  | 'aida';
 
 interface ChatMessage {
   id: string;
@@ -15,58 +25,381 @@ interface ChatMessage {
   richType?: 'welcome' | 'agents' | 'valima' | 'web' | 'automation' | 'pricing' | 'default';
 }
 
-interface ProjectDetail {
+interface DetailItem {
   tag: string;
+  badge: string;
+  accent: 'teal' | 'amber' | 'rose' | 'emerald';
   title: string;
   desc: string;
-  bullets: string[];
+  includes: string[];
+  useCases: string[];
+  outcomes: string[];
+  requirements: string[];
+  serviceOption: string;
+  prefillBrief: string;
   waText: string;
+  emailSubject: string;
+  emailBody: string;
 }
 
-const PROJECT_DETAILS: Record<ProjectKey, ProjectDetail> = {
+const TIMELINE_STEPS = [
+  {
+    step: '01',
+    title: 'Client Reaches Out',
+    detail: 'Connect via WhatsApp (+92 308 3020936), email (team.genventures.build@gmail.com), or the project brief form.',
+  },
+  {
+    step: '02',
+    title: 'Discovery & Meeting Scheduled',
+    detail: 'We align on scope, requirements checklist, target launch date, and exact deliverables.',
+  },
+  {
+    step: '03',
+    title: 'Working First Demo Within 24 Hours',
+    detail: 'Receive a shareable interactive prototype, visual draft, or live automation/agent flow.',
+  },
+  {
+    step: '04',
+    title: 'Refinements & Polish',
+    detail: 'Focused feedback rounds, edge-case testing, mobile responsiveness checks, and UI/logic tweaks.',
+  },
+  {
+    step: '05',
+    title: 'Final Handoff & Launch',
+    detail: 'Complete asset/code delivery, team walkthrough, and smooth go-live support.',
+  },
+];
+
+const DETAIL_ITEMS: Record<DetailKey, DetailItem> = {
+  'web-dev': {
+    tag: 'Core Service • Custom Engineering',
+    badge: 'TRENDING',
+    accent: 'teal',
+    title: 'Web Development — Custom Websites & Web Apps',
+    desc: 'Bespoke, mobile-first websites, conversion-focused landing pages, EdTech learning hubs, and interactive web applications built with clean modern code for speed, clarity, and effortless conversion.',
+    includes: [
+      'Custom responsive UI/UX design',
+      'Interactive forms, modals & routing',
+      'Mobile-first speed & SEO setup',
+    ],
+    useCases: [
+      'Agency & startup flagship sites',
+      'Cohort hubs & gated portals',
+      'Custom web apps & trackers',
+    ],
+    outcomes: [
+      'Higher visitor-to-inquiry conversions',
+      'Interactive demo within 24 hours',
+      'Scalable, production-ready codebase',
+    ],
+    requirements: [
+      'Primary project goal (e.g., lead generation, brand showcase, cohort signups, or web app)',
+      'Brand assets: logo, color preferences, and key copy/section outline (or rough notes)',
+      '1–3 reference links or sites whose layout/vibe you like',
+      'Target launch date & key contact channels (WhatsApp number, studio email, social links)',
+    ],
+    serviceOption: 'Web Development (Custom Website / Web App)',
+    prefillBrief: 'Interested in Web Development (Custom Website / Web App). Looking to launch a responsive, high-converting build.',
+    waText: 'Hi Maryam, I would like to Request a Web Dev Quote from GenVentures Build.',
+    emailSubject: 'Web Development Inquiry — GenVentures Build',
+    emailBody: 'Hello Maryam & GenVentures Build Team,\n\nI would like to request a quote for Web Development (Custom Website / Web App).\n\nGoals & Timeline:\n',
+  },
+  'digital-products': {
+    tag: 'Core Service • Interactive & Visual Assets',
+    badge: 'IN DEMAND',
+    accent: 'amber',
+    title: 'Digital Products Creation — Event Suites, Guides & Templates',
+    desc: 'Memorable, ready-to-share digital experiences including tactile interactive HTML wedding/Valima invitations, 3D ivory & gold motion video cards, structured technical e-books, and creator template systems.',
+    includes: [
+      'Interactive HTML5 digital experiences',
+      '3D motion video invite cards',
+      'Custom Notion, Canva & PDF kits',
+    ],
+    useCases: [
+      'Wedding, Valima & Nikah suites',
+      'Technical guides & mini-courses',
+      'Creator templates for storefronts',
+    ],
+    outcomes: [
+      'Instant guest RSVP & .ICS saves',
+      'Zero-delay global digital sharing',
+      'Ready-to-monetize digital assets',
+    ],
+    requirements: [
+      'Product type (Interactive + Video Invitation Suite, E-Book/Guide, or Template System)',
+      'Event details or content outline (names, dates, venue/links, or guide chapters)',
+      'Preferred aesthetic, theme colors, audio/calligraphy preferences, or brand fonts',
+      'Target delivery date and distribution channels (WhatsApp, web link, Gumroad, or Drive)',
+    ],
+    serviceOption: 'Digital Product (Interactive / 3D Invitation Suite)',
+    prefillBrief: 'Interested in commissioning a custom Digital Product (Interactive Invitation Suite / Guide / Template System).',
+    waText: 'Hi Maryam, I would like to Commission a Digital Product with GenVentures Build.',
+    emailSubject: 'Digital Product Commission — GenVentures Build',
+    emailBody: 'Hello Maryam & GenVentures Build Team,\n\nI would like to commission a custom Digital Product.\n\nDetails & Target Date:\n',
+  },
+  automation: {
+    tag: 'Core Service • Zero-Touch Operations',
+    badge: 'HOT',
+    accent: 'rose',
+    title: 'Workflow & AI Automation — Workspace & WhatsApp Pipelines',
+    desc: 'End-to-end operational workflows connecting your website forms, Google Sheets, Gmail, Google Drive, and WhatsApp so every inquiry, enrollment, or asset delivery happens automatically in seconds.',
+    includes: [
+      'Apps Script & webhook triggers',
+      'Automated Gmail & Drive delivery',
+      'Sheets CRM & WhatsApp routing',
+    ],
+    useCases: [
+      'Zero-touch cohort enrollment flows',
+      'Instant digital product fulfillment',
+      'Automated form-to-CRM lead logging',
+    ],
+    outcomes: [
+      'Hours saved weekly via automation',
+      'Sub-2-second instant lead follow-up',
+      'Reliable Workspace-native pipelines',
+    ],
+    requirements: [
+      'Current manual workflow or bottleneck you want automated (step by step)',
+      'Tools & channels involved (e.g., Website Form, Google Sheets, Gmail, Drive, WhatsApp)',
+      'Sample inputs/outputs (what triggers the flow and what email/message/sheet update should happen)',
+      'Key stakeholders who need access or alerts, plus target go-live date',
+    ],
+    serviceOption: 'Workflow & AI Automation (Google Workspace / WhatsApp)',
+    prefillBrief: 'Interested in Workflow & AI Automation to connect our forms, Google Workspace, and WhatsApp into a zero-touch pipeline.',
+    waText: 'Hi Maryam, I want to Automate My Workflow with GenVentures Build.',
+    emailSubject: 'Workflow & AI Automation Inquiry — GenVentures Build',
+    emailBody: 'Hello Maryam & GenVentures Build Team,\n\nI would like to automate our business workflows.\n\nCurrent Process & Tools:\n',
+  },
+  'ai-agents': {
+    tag: 'Core Service • Autonomous Intelligence',
+    badge: 'TRENDING',
+    accent: 'emerald',
+    title: 'AI Agents — Autonomous Support, RAG & Tool-Calling Concierges',
+    desc: 'Custom autonomous AI agents embedded directly on your website or messaging channels—capable of answering domain-specific questions from your knowledge base, qualifying leads, and routing ready buyers to WhatsApp or Email.',
+    includes: [
+      'RAG concierge trained on your docs',
+      'Multi-step lead qualification logic',
+      'Direct WhatsApp & email handoff',
+    ],
+    useCases: [
+      '24/7 website sales & support',
+      'Structured intake & triage bots',
+      'Internal knowledge-base Q&A agents',
+    ],
+    outcomes: [
+      'Instant 24/7 visitor responses',
+      'Higher-intent leads on WhatsApp',
+      'Consistent, doc-grounded answers',
+    ],
+    requirements: [
+      'Primary agent role (e.g., 24/7 support concierge, lead qualifier, RAG Q&A, or intake triage)',
+      'Knowledge source material (FAQ doc, service list, PDFs, or website URLs)',
+      'Preferred escalation/handoff channel (WhatsApp number, email address, or booking form)',
+      'Tone of voice & target deployment date',
+    ],
+    serviceOption: 'AI Agents (Autonomous Support / Lead / RAG Agent)',
+    prefillBrief: 'Interested in deploying a custom AI Agent (Autonomous Support / Lead Qualification / RAG Assistant) for our brand.',
+    waText: 'Hi Maryam, I would like to Deploy an AI Agent with GenVentures Build.',
+    emailSubject: 'Custom AI Agent Inquiry — GenVentures Build',
+    emailBody: 'Hello Maryam & GenVentures Build Team,\n\nI would like to deploy a custom AI Agent for my business.\n\nAgent Role & Channels:\n',
+  },
+  'valima-suite': {
+    tag: 'Digital Product • Case Study',
+    badge: 'IN DEMAND',
+    accent: 'amber',
+    title: 'Bespoke Interactive & Animated Wedding / Valima Invitation Suite',
+    desc: 'A luxury 2-in-1 digital invitation package combining a tactile, physics-driven interactive HTML5 web card with a cinematic 3D ivory & gold animated video invitation ready for effortless WhatsApp & Instagram sharing.',
+    includes: [
+      'Ribbon-pull seal & curtain physics',
+      'Live countdown, .ICS & WhatsApp RSVP',
+      '3D ivory & gold motion video',
+    ],
+    useCases: [
+      'Valima, Baraat & Nikah invites',
+      'Destination events needing live RSVP',
+      'Shareable reels plus web keepsakes',
+    ],
+    outcomes: [
+      'Memorable luxury guest experience',
+      'Faster RSVPs & map directions',
+      'First working draft in 24 hours',
+    ],
+    requirements: [
+      'Format choice (Interactive Web Card, 3D Animated Video Card, or Full 2-in-1 Suite)',
+      'Event wording: couple/host names, parents/family line, date, timings, and venue address',
+      'Theme preference (e.g., Royal Navy & Gold, Ivory & Gold, Emerald, or custom palette) + audio/nasheed choice',
+      'RSVP WhatsApp number & Google Maps venue link, plus target send-out date',
+    ],
+    serviceOption: 'Digital Product (Interactive / 3D Invitation Suite)',
+    prefillBrief: 'Interested in ordering a custom Interactive & Animated Wedding/Valima Invitation Suite.',
+    waText: 'Hi Maryam, I saw the Valima Interactive & Video Invitation Suite on GenVentures Build and want to order one!',
+    emailSubject: 'Custom Interactive & Video Invitation Suite Order — GenVentures Build',
+    emailBody: 'Hello Maryam & GenVentures Build Team,\n\nI saw the Valima Invitation Suite and would like to order a custom invitation suite.\n\nEvent Date & Details:\n',
+  },
   eqaib: {
-    tag: 'Web Development • EdTech Hub',
+    tag: 'Web Development • EdTech Hub Case Study',
+    badge: 'CASE STUDY',
+    accent: 'teal',
     title: 'GenVentures for EQAIB — Educational & Tech Hub',
     desc: 'A dark-mode digital academy engineered for high student engagement across Entrepreneurship, Quantum Computing, AI & Bioinformatics cohorts, featuring downloadable technical guides and automated enrollment.',
-    bullets: [
-      'Structured 1–2 month cohort landing architecture with clear curriculum roadmaps',
-      'Free gated coding & robotics starter guides for lead generation',
-      'Automated form-to-Sheets enrollment tracking and instant email onboarding',
+    includes: [
+      'Structured cohort landing architecture',
+      'Gated coding & robotics PDF guides',
+      'Automated Sheets enrollment tracking',
     ],
+    useCases: [
+      'STEM academies & cohort bootcamps',
+      'Gated lead-magnet student portals',
+      'Multi-track course signup hubs',
+    ],
+    outcomes: [
+      'Clear curriculum comparison for learners',
+      'Zero manual spreadsheet data entry',
+      'High-trust dark-mode tech presence',
+    ],
+    requirements: [
+      'Program/cohort names, durations, and curriculum bullet points',
+      'Lead-magnet assets (PDF guides, starter kits, or syllabus links)',
+      'Brand logo, color guidelines, and enrollment destination (WhatsApp / Sheets / Email)',
+      'Target cohort launch date',
+    ],
+    serviceOption: 'Web Development (Custom Website / Web App)',
+    prefillBrief: 'Interested in an Educational / Cohort Hub website similar to GenVentures for EQAIB.',
     waText: 'Hi Maryam, I saw GenVentures for EQAIB and want to build an educational / cohort website.',
+    emailSubject: 'Educational / Cohort Website Inquiry (EQAIB Case Study) — GenVentures Build',
+    emailBody: 'Hello Maryam & GenVentures Build Team,\n\nI saw GenVentures for EQAIB and would like to build a similar educational hub.\n\nProgram Details & Launch Date:\n',
   },
   smartcart: {
-    tag: 'Web Development • Mobile-First PWA',
+    tag: 'Web Development • Mobile-First PWA Case Study',
+    badge: 'CASE STUDY',
+    accent: 'teal',
     title: 'SmartCart Budget Tracker — Mobile-First Web App',
-    desc: 'A zero-latency, privacy-first personal shopping budget app built for real-time in-store use, allowing shoppers to track aisle totals and verify item removals via barcode scanning.',
-    bullets: [
-      '100% client-side privacy architecture with instant local persistence',
-      'Live budget threshold alerts and category spend breakdown',
-      'Camera barcode scan verification to prevent accidental cart discrepancies',
+    desc: 'A zero-latency, privacy-first personal shopping budget app built for real-time in-store use, allowing shoppers to track aisle totals and verify item removals via camera barcode scanning.',
+    includes: [
+      'Client-side local persistence',
+      'Live budget threshold alerts',
+      'Camera barcode scan verification',
     ],
+    useCases: [
+      'One-handed consumer utility PWAs',
+      'Offline-ready budget & inventory apps',
+      'Browser-based QR & barcode tools',
+    ],
+    outcomes: [
+      'Zero-latency, login-free shopping',
+      'Thumb-friendly mobile aisle UX',
+      'Live mobile prototype in 24 hours',
+    ],
+    requirements: [
+      'Core user workflow & key interactive features (e.g., scanner, tracker, calculator)',
+      'Whether data should stay client-side (local storage) or sync to a backend',
+      'Brand styling preferences and any sample screens or competitor links',
+      'Target launch timeline',
+    ],
+    serviceOption: 'Web Development (Custom Website / Web App)',
+    prefillBrief: 'Interested in a custom mobile-first web app similar to SmartCart Budget Tracker.',
     waText: 'Hi Maryam, I liked the SmartCart Budget Tracker and want to discuss a custom mobile-first web app.',
+    emailSubject: 'Mobile-First Web App Inquiry (SmartCart Case Study) — GenVentures Build',
+    emailBody: 'Hello Maryam & GenVentures Build Team,\n\nI liked the SmartCart Budget Tracker and would like to discuss building a custom web app.\n\nApp Idea & Timeline:\n',
   },
   pipeline: {
-    tag: 'Automation & AI • Google Workspace',
+    tag: 'Automation & AI • Google Workspace Case Study',
+    badge: 'HOT',
+    accent: 'rose',
     title: 'Zero-Touch Enrollment & Lead Pipeline',
     desc: 'An end-to-end operational engine connecting website inquiry forms directly into Google Sheets, triggering personalized Gmail confirmations and gated Google Drive asset delivery via Apps Script.',
-    bullets: [
-      'Instant webhook & Google Apps Script execution under 2 seconds',
-      'Automated folder permissions & digital product delivery via Google Drive',
-      'Clean CRM status tagging in Google Sheets with WhatsApp follow-up links',
+    includes: [
+      'Sub-2s Apps Script execution',
+      'Automated Drive folder permissions',
+      'Sheets CRM & WhatsApp links',
     ],
+    useCases: [
+      'Course signups & client onboarding',
+      'Automatic form-to-Sheets lead capture',
+      'Instant Gmail & Drive confirmations',
+    ],
+    outcomes: [
+      'Zero manual email or Drive sharing',
+      'Every lead logged & fulfilled',
+      'Zero extra SaaS subscription costs',
+    ],
+    requirements: [
+      'Form fields you collect (name, email, WhatsApp, product/cohort choice, etc.)',
+      'Google Workspace assets to connect (Sheets tracker, Drive folder/PDFs, Gmail copy)',
+      'Confirmation email template & status tags needed in your CRM sheet',
+      'Team members who should receive lead alerts and target go-live date',
+    ],
+    serviceOption: 'Workflow & AI Automation (Google Workspace / WhatsApp)',
+    prefillBrief: 'Interested in setting up a Zero-Touch Lead & Asset Automation Pipeline like your Google Workspace case study.',
     waText: 'Hi Maryam, I want to set up a Zero-Touch Lead & Asset Automation Pipeline for my business.',
+    emailSubject: 'Zero-Touch Lead Pipeline Inquiry — GenVentures Build',
+    emailBody: 'Hello Maryam & GenVentures Build Team,\n\nI want to set up a Zero-Touch Lead & Asset Automation Pipeline.\n\nChannels & Workflow Details:\n',
+  },
+  'ai-concierge': {
+    tag: 'AI Agents • Live Concierge Case Study',
+    badge: 'TRENDING',
+    accent: 'emerald',
+    title: '24/7 Autonomous AI Customer & Lead Agent',
+    desc: 'A custom autonomous AI concierge embedded directly on client websites—resolving visitor questions, guiding prospects through services and pricing, and routing qualified leads straight to WhatsApp & Email.',
+    includes: [
+      'Floating drawer with glowing launcher',
+      'Quick prompt chips & rich replies',
+      'Built-in WhatsApp & email handoff',
+    ],
+    useCases: [
+      '24/7 agency & clinic pre-sales',
+      'Interactive FAQ & service guides',
+      'Automated website lead qualification',
+    ],
+    outcomes: [
+      'Instant answers prevent site bounces',
+      'Fewer repetitive basic DM inquiries',
+      'Direct conversion to WhatsApp chat',
+    ],
+    requirements: [
+      'Your top 10–15 customer questions, service tiers, and key differentiators',
+      'Website URL or platform where the assistant will be embedded',
+      'Direct WhatsApp number and email address for lead handoff',
+      'Brand colors, assistant name, and target launch date',
+    ],
+    serviceOption: 'AI Agents (Autonomous Support / Lead / RAG Agent)',
+    prefillBrief: 'Interested in embedding a 24/7 Autonomous AI Customer & Lead Agent on our website.',
+    waText: 'Hi Maryam, I tested the 24/7 AI Concierge Agent on GenVentures Build and want one for my website.',
+    emailSubject: '24/7 AI Concierge Agent Inquiry — GenVentures Build',
+    emailBody: 'Hello Maryam & GenVentures Build Team,\n\nI would like a 24/7 AI Customer & Lead Agent for my website.\n\nWebsite & Use Case:\n',
   },
   aida: {
     tag: 'AI Agents • Award-Winning HealthTech',
+    badge: 'TRENDING',
+    accent: 'emerald',
     title: 'AIDA — AI Diagnostic Assistant',
     desc: 'Recognized with 1st Place at NIC Karachi and as a Technovation Semifinalist, AIDA streamlines preliminary symptom triage and structured diagnostic guidance using intelligent conversational logic.',
-    bullets: [
-      'Award-winning recognition: NIC Karachi 1st Place & Technovation Semifinalist',
-      'Guided multi-step symptom intake with structured risk-flagging',
-      'Accessible mobile-first interface built for rapid real-world usability',
+    includes: [
+      'NIC Karachi 1st Place architecture',
+      'Multi-step symptom triage intake',
+      'Mobile-first accessible interface',
     ],
+    useCases: [
+      'HealthTech patient symptom triage',
+      'Guided high-stakes intake flows',
+      'Investor & competition AI MVPs',
+    ],
+    outcomes: [
+      'Faster, structured user intake',
+      'Clear risk-flagging & guidance',
+      'Award-winning prototype execution',
+    ],
+    requirements: [
+      'Domain/use-case brief and target user persona (patients, students, customers, etc.)',
+      'Decision flow, intake questions, or clinical/domain guidelines to follow',
+      'Safety guardrails & escalation rules (when to refer to a human/specialist)',
+      'Target demo or pilot launch date',
+    ],
+    serviceOption: 'AI Agents (Autonomous Support / Lead / RAG Agent)',
+    prefillBrief: 'Inspired by AIDA (AI Diagnostic Assistant) — interested in building a structured conversational AI / triage agent.',
     waText: 'Hi Maryam, I saw AIDA (AI Diagnostic Assistant) on GenVentures Build and would love to discuss an AI project.',
+    emailSubject: 'Structured AI Agent Inquiry (AIDA Case Study) — GenVentures Build',
+    emailBody: 'Hello Maryam & GenVentures Build Team,\n\nI saw AIDA (AI Diagnostic Assistant) on GenVentures Build and would like to discuss a custom AI agent.\n\nProject Overview:\n',
   },
 };
 
@@ -100,9 +433,11 @@ export default function App() {
   const [inviteDemoKey, setInviteDemoKey] = useState(0);
   const [modalVideoMuted, setModalVideoMuted] = useState(true);
   const modalVideoRef = useRef<HTMLVideoElement>(null);
+  const cardVideoRef = useRef<HTMLVideoElement>(null);
 
-  // Project Architecture Detail Modal State
-  const [selectedProjectKey, setSelectedProjectKey] = useState<ProjectKey | null>(null);
+  // Service & Project Interactive Detail Modal State
+  const [selectedDetailKey, setSelectedDetailKey] = useState<DetailKey | null>(null);
+  const [checkedReqs, setCheckedReqs] = useState<Record<number, boolean>>({});
 
   // Contact Form State
   const [visitorName, setVisitorName] = useState('');
@@ -129,6 +464,13 @@ export default function App() {
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatMessages, aiThinking]);
+
+  useEffect(() => {
+    if (cardVideoRef.current) {
+      cardVideoRef.current.muted = true;
+      cardVideoRef.current.play().catch(() => {});
+    }
+  }, [activeFilter]);
 
   useEffect(() => {
     if (inviteModalOpen && inviteMode === 'video' && modalVideoRef.current) {
@@ -185,6 +527,30 @@ export default function App() {
     setInviteModalOpen(true);
   };
 
+  // Service & Project Detail Modal Helpers
+  const openDetailModal = (key: DetailKey) => {
+    setCheckedReqs({});
+    setSelectedDetailKey(key);
+  };
+
+  const toggleReqCheck = (idx: number) => {
+    setCheckedReqs((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  const prefillBriefFromDetail = (detail: DetailItem) => {
+    const readyItems = detail.requirements.filter((_, idx) => checkedReqs[idx]);
+    const readyNote =
+      readyItems.length > 0 ? `\n\nReady on my end:\n- ${readyItems.join('\n- ')}` : '';
+    setServiceNeeded(detail.serviceOption);
+    setProjectBrief(`${detail.prefillBrief}${readyNote}`);
+    setSelectedDetailKey(null);
+    window.setTimeout(() => {
+      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('visitor-name')?.focus();
+    }, 80);
+    showToast('Project brief pre-filled below — add your name & send!');
+  };
+
   // Contact Form Handlers
   const sendWhatsAppInquiry = (e: React.FormEvent) => {
     e.preventDefault();
@@ -200,22 +566,26 @@ export default function App() {
     showToast('Opening WhatsApp with your formatted project brief...');
   };
 
-  const sendEmailInquiry = () => {
-    if (formRef.current && !formRef.current.checkValidity()) {
-      formRef.current.reportValidity();
-      return;
+  const openMailto = (
+    mailtoUrl: string,
+    toastText = 'Opening your email client to team.genventures.build@gmail.com...'
+  ) => {
+    const mailWin = window.open(mailtoUrl, '_blank');
+    if (mailWin) {
+      window.setTimeout(() => {
+        try {
+          const currentHref = mailWin.location.href;
+          if (!mailWin.closed && (!currentHref || currentHref === 'about:blank')) {
+            mailWin.close();
+          }
+        } catch {
+          // Cross-origin redirect (e.g. webmail handler) — keep the tab open
+        }
+      }, 1500);
+    } else {
+      window.location.href = mailtoUrl;
     }
-    const subject = `Project Inquiry: ${serviceNeeded} — ${visitorName.trim()}`;
-    const body =
-      `Hello Maryam & GenVentures Build Team,\n\n` +
-      `Name / Brand: ${visitorName.trim()}\n` +
-      `Service Needed: ${serviceNeeded}\n` +
-      `Project Brief & Timeline:\n${projectBrief.trim()}\n\n` +
-      `Sent via GenVentures Build Website.`;
-
-    const mailtoUrl = `mailto:team.genventures.build@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailtoUrl;
-    showToast('Opening your email client to team.genventures.build@gmail.com...');
+    showToast(toastText);
   };
 
   // AI Assistant Handlers
@@ -279,7 +649,14 @@ export default function App() {
               +92 308 3020936
             </a>{' '}
             or email{' '}
-            <a href="mailto:team.genventures.build@gmail.com" className="text-teal-300 underline font-mono">
+            <a
+              href="mailto:team.genventures.build@gmail.com"
+              onClick={(e) => {
+                e.preventDefault();
+                openMailto(e.currentTarget.href);
+              }}
+              className="text-teal-300 underline font-mono"
+            >
               team.genventures.build@gmail.com
             </a>{' '}
             to scope yours!
@@ -299,7 +676,14 @@ export default function App() {
               WhatsApp (+92 308 3020936)
             </a>{' '}
             or{' '}
-            <a href="mailto:team.genventures.build@gmail.com" className="text-teal-300 underline">
+            <a
+              href="mailto:team.genventures.build@gmail.com"
+              onClick={(e) => {
+                e.preventDefault();
+                openMailto(e.currentTarget.href);
+              }}
+              className="text-teal-300 underline"
+            >
               team.genventures.build@gmail.com
             </a>
             .
@@ -319,7 +703,14 @@ export default function App() {
               +92 308 3020936
             </a>{' '}
             or email{' '}
-            <a href="mailto:team.genventures.build@gmail.com" className="text-teal-300 underline font-mono">
+            <a
+              href="mailto:team.genventures.build@gmail.com"
+              onClick={(e) => {
+                e.preventDefault();
+                openMailto(e.currentTarget.href);
+              }}
+              className="text-teal-300 underline font-mono"
+            >
               team.genventures.build@gmail.com
             </a>{' '}
             for a fast quote.
@@ -333,7 +724,14 @@ export default function App() {
               +92 308 3020936
             </a>
             ) or email{' '}
-            <a href="mailto:team.genventures.build@gmail.com" className="text-teal-300 underline font-mono">
+            <a
+              href="mailto:team.genventures.build@gmail.com"
+              onClick={(e) => {
+                e.preventDefault();
+                openMailto(e.currentTarget.href);
+              }}
+              className="text-teal-300 underline font-mono"
+            >
               team.genventures.build@gmail.com
             </a>{' '}
             to start your build!
@@ -347,7 +745,7 @@ export default function App() {
   const showAutomation = activeFilter === 'all' || activeFilter === 'automation';
   const showAiAgents = activeFilter === 'all' || activeFilter === 'ai-agents';
 
-  const selectedProject = selectedProjectKey ? PROJECT_DETAILS[selectedProjectKey] : null;
+  const selectedDetail = selectedDetailKey ? DETAIL_ITEMS[selectedDetailKey] : null;
 
   return (
     <div className="min-h-screen bg-[#070B14] text-slate-50 relative">
@@ -567,6 +965,10 @@ export default function App() {
               </span>
               <a
                 href="mailto:team.genventures.build@gmail.com"
+                onClick={(e) => {
+                  e.preventDefault();
+                  openMailto(e.currentTarget.href);
+                }}
                 className="font-mono font-medium text-teal-300 hover:text-teal-200 transition-colors"
               >
                 team.genventures.build@gmail.com
@@ -646,7 +1048,7 @@ export default function App() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-            {/* Pillar 1: Web Development (Tagged: Featured) */}
+            {/* Pillar 1: Web Development (Tagged: Trending) */}
             <div className="glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden border-teal-400/30 group">
               <div className="absolute top-0 right-0 w-32 h-32 bg-teal-500/15 rounded-full blur-2xl group-hover:bg-teal-500/25 transition-all" />
               <div>
@@ -655,7 +1057,7 @@ export default function App() {
                     <i className="fa-solid fa-laptop-code" />
                   </div>
                   <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-teal-200 px-3 py-1 rounded-full bg-gradient-to-r from-teal-500/25 to-cyan-500/25 border border-teal-400/40 shadow-sm shadow-teal-500/20">
-                    <i className="fa-solid fa-star text-[10px]" /> Featured
+                    <i className="fa-solid fa-arrow-trend-up text-[10px]" /> Trending
                   </span>
                 </div>
                 <h3 className="font-display font-bold text-xl sm:text-2xl text-white mb-3">Web Development</h3>
@@ -674,15 +1076,14 @@ export default function App() {
                   </li>
                 </ul>
               </div>
-              <a
-                href="https://wa.me/923083020936?text=Hi%20Maryam%2C%20I'm%20interested%20in%20Web%20Development%20services%20at%20GenVentures%20Build."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-between w-full px-4 py-3 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 border border-teal-400/30 text-sm font-medium text-teal-300 transition-all"
+              <button
+                type="button"
+                onClick={() => openDetailModal('web-dev')}
+                className="inline-flex items-center justify-between w-full px-4 py-3 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 border border-teal-400/30 text-sm font-medium text-teal-300 transition-all cursor-pointer"
               >
                 <span>Request Web Dev Quote</span>
                 <i className="fa-solid fa-arrow-right" />
-              </a>
+              </button>
             </div>
 
             {/* Pillar 2: Digital Products Creation (Tagged: In Demand) */}
@@ -713,15 +1114,14 @@ export default function App() {
                   </li>
                 </ul>
               </div>
-              <a
-                href="https://wa.me/923083020936?text=Hi%20Maryam%2C%20I'd%20like%20to%20order%20a%20custom%20Digital%20Product%20%2F%20Interactive%20Invitation."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-between w-full px-4 py-3 rounded-xl bg-white/5 hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/40 text-sm font-medium text-amber-300 transition-all"
+              <button
+                type="button"
+                onClick={() => openDetailModal('digital-products')}
+                className="inline-flex items-center justify-between w-full px-4 py-3 rounded-xl bg-white/5 hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/40 text-sm font-medium text-amber-300 transition-all cursor-pointer"
               >
                 <span>Commission Digital Product</span>
                 <i className="fa-solid fa-arrow-right" />
-              </a>
+              </button>
             </div>
 
             {/* Pillar 3: Workflow & AI Automation (Tagged: Hot) */}
@@ -752,15 +1152,14 @@ export default function App() {
                   </li>
                 </ul>
               </div>
-              <a
-                href="https://wa.me/923083020936?text=Hi%20Maryam%2C%20I%20want%20to%20automate%20my%20business%20workflows%20with%20GenVentures%20Build."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-between w-full px-4 py-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/30 text-sm font-medium text-rose-200 transition-all"
+              <button
+                type="button"
+                onClick={() => openDetailModal('automation')}
+                className="inline-flex items-center justify-between w-full px-4 py-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/30 text-sm font-medium text-rose-200 transition-all cursor-pointer"
               >
                 <span>Automate Your Workflow</span>
                 <i className="fa-solid fa-arrow-right" />
-              </a>
+              </button>
             </div>
 
             {/* Pillar 4: AI Agents (Tagged: Trending) */}
@@ -791,15 +1190,14 @@ export default function App() {
                   </li>
                 </ul>
               </div>
-              <a
-                href="https://wa.me/923083020936?text=Hi%20Maryam%2C%20I'd%20like%20to%20deploy%20a%20custom%20AI%20Agent%20for%20my%20business."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-between w-full px-4 py-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/30 text-sm font-medium text-emerald-300 transition-all"
+              <button
+                type="button"
+                onClick={() => openDetailModal('ai-agents')}
+                className="inline-flex items-center justify-between w-full px-4 py-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/30 text-sm font-medium text-emerald-300 transition-all cursor-pointer"
               >
                 <span>Deploy an AI Agent</span>
                 <i className="fa-solid fa-arrow-right" />
-              </a>
+              </button>
             </div>
           </div>
         </div>
@@ -895,13 +1293,19 @@ export default function App() {
                         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 z-10" />
                         <div className="relative rounded-xl overflow-hidden aspect-[9/14] bg-[#FAF5EB] border border-amber-500/30">
                           <video
+                            ref={cardVideoRef}
                             src="/assets/aistudio/Animated_Invitation_For_Mamoo_Jaan_add2950f.mp4"
                             autoPlay
                             loop
                             muted
                             playsInline
                             preload="auto"
+                            onLoadedMetadata={(e) => {
+                              e.currentTarget.muted = true;
+                              e.currentTarget.play().catch(() => {});
+                            }}
                             onCanPlay={(e) => {
+                              e.currentTarget.muted = true;
                               e.currentTarget.play().catch(() => {});
                             }}
                             className="w-full h-full object-cover"
@@ -994,15 +1398,14 @@ export default function App() {
                         <span className="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/5 text-slate-300">WhatsApp RSVP</span>
                       </div>
 
-                      <a
-                        href="https://wa.me/923083020936?text=Hi%20Maryam%2C%20I%20saw%20the%20Valima%20Interactive%20%26%20Video%20Invitation%20Suite%20on%20GenVentures%20Build%20and%20want%20to%20order%20one!"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-amber-300 hover:text-amber-200"
+                      <button
+                        type="button"
+                        onClick={() => openDetailModal('valima-suite')}
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-amber-300 hover:text-amber-200 cursor-pointer"
                       >
                         <span>Order Custom Event Suite</span>
-                        <i className="fa-solid fa-arrow-up-right-from-square text-xs" />
-                      </a>
+                        <i className="fa-solid fa-arrow-right text-xs" />
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -1060,7 +1463,7 @@ export default function App() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setSelectedProjectKey('eqaib')}
+                      onClick={() => openDetailModal('eqaib')}
                       className="w-full py-2.5 px-4 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 border border-teal-400/30 text-xs font-semibold text-teal-300 transition-all cursor-pointer"
                     >
                       View Case Overview &rarr;
@@ -1106,7 +1509,7 @@ export default function App() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setSelectedProjectKey('smartcart')}
+                      onClick={() => openDetailModal('smartcart')}
                       className="w-full py-2.5 px-4 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 border border-teal-400/30 text-xs font-semibold text-teal-300 transition-all cursor-pointer"
                     >
                       View Case Overview &rarr;
@@ -1152,7 +1555,7 @@ export default function App() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setSelectedProjectKey('pipeline')}
+                      onClick={() => openDetailModal('pipeline')}
                       className="w-full py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/30 text-xs font-semibold text-rose-200 transition-all cursor-pointer"
                     >
                       View Case Overview &rarr;
@@ -1196,14 +1599,23 @@ export default function App() {
                       <span className="font-mono text-[11px] px-2.5 py-0.5 rounded bg-white/5 text-slate-300">Lead Qualification</span>
                       <span className="font-mono text-[11px] px-2.5 py-0.5 rounded bg-white/5 text-slate-300">Tool Calling</span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setAiDrawerOpen(true)}
-                      className="w-full py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-xs font-semibold text-amber-300 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <i className="fa-solid fa-sparkles" />
-                      <span>Test Live AI Agent Now</span>
-                    </button>
+                    <div className="grid grid-cols-1 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setAiDrawerOpen(true)}
+                        className="w-full py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-xs font-semibold text-amber-300 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <i className="fa-solid fa-sparkles" />
+                        <span>Test Live AI Agent Now</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openDetailModal('ai-concierge')}
+                        className="w-full py-2 px-4 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/30 text-xs font-semibold text-emerald-300 transition-all cursor-pointer"
+                      >
+                        View Case Overview &rarr;
+                      </button>
+                    </div>
                   </div>
                 </article>
               )}
@@ -1269,7 +1681,7 @@ export default function App() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => setSelectedProjectKey('aida')}
+                          onClick={() => openDetailModal('aida')}
                           className="px-4 py-2 rounded-xl bg-white/5 hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/40 text-xs font-semibold text-amber-300 transition-all cursor-pointer"
                         >
                           View Case Overview &rarr;
@@ -1388,6 +1800,10 @@ export default function App() {
                       <div className="flex items-center justify-between gap-2">
                         <a
                           href="mailto:team.genventures.build@gmail.com"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            openMailto(e.currentTarget.href);
+                          }}
                           className="font-mono text-xs text-teal-300 hover:text-teal-200 truncate"
                         >
                           team.genventures.build@gmail.com
@@ -1516,6 +1932,10 @@ export default function App() {
                   <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400 block">Official Email</span>
                   <a
                     href="mailto:team.genventures.build@gmail.com"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      openMailto(e.currentTarget.href);
+                    }}
                     className="font-mono font-semibold text-xs sm:text-sm text-teal-300 hover:text-teal-200 block truncate"
                   >
                     team.genventures.build@gmail.com
@@ -1588,28 +2008,30 @@ export default function App() {
               </div>
 
               <div className="flex flex-col lg:flex-row items-center justify-between gap-4 pt-2">
-                <div className="text-xs text-slate-400 flex items-center gap-2">
+                <div className="text-xs text-slate-400 flex items-center gap-2 shrink-0">
                   <i className="fa-solid fa-lock text-teal-400" />
-                  <span>Send your formatted brief instantly via WhatsApp or Email.</span>
+                  <span>Send your formatted brief instantly via WhatsApp.</span>
                 </div>
 
-                <div className="w-full lg:w-auto flex flex-col sm:flex-row items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={sendEmailInquiry}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl font-semibold text-sm bg-white/10 hover:bg-white/15 border border-teal-400/40 text-teal-200 active:scale-[0.99] transition-all cursor-pointer"
-                  >
-                    <i className="fa-regular fa-envelope text-base text-teal-300" />
-                    <span>Send via Email</span>
-                  </button>
-
+                <div className="w-full lg:w-auto flex flex-col sm:flex-row items-center gap-3.5">
                   <button
                     type="submit"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-7 py-4 rounded-2xl font-semibold text-sm bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-slate-950 shadow-xl shadow-teal-500/20 hover:brightness-110 active:scale-[0.99] transition-all cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-7 py-4 rounded-2xl font-semibold text-sm bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-slate-950 shadow-xl shadow-teal-500/20 hover:brightness-110 active:scale-[0.99] transition-all cursor-pointer shrink-0"
                   >
                     <i className="fa-brands fa-whatsapp text-lg" />
                     <span>Send via WhatsApp</span>
                   </button>
+
+                  <span className="font-mono text-xs font-bold uppercase tracking-widest text-slate-400 px-1">
+                    OR
+                  </span>
+
+                  <p className="text-xs sm:text-sm text-slate-300 text-center sm:text-left leading-relaxed">
+                    Send your requirements to our official email at{' '}
+                    <span className="font-mono text-teal-300 underline underline-offset-2">
+                      team.genventures.build@gmail.com
+                    </span>
+                  </p>
                 </div>
               </div>
             </form>
@@ -1652,7 +2074,14 @@ export default function App() {
             >
               <i className="fa-brands fa-whatsapp text-emerald-400 mr-1" /> +92 308 3020936
             </a>
-            <a href="mailto:team.genventures.build@gmail.com" className="hover:text-teal-300 font-mono transition-colors">
+            <a
+              href="mailto:team.genventures.build@gmail.com"
+              onClick={(e) => {
+                e.preventDefault();
+                openMailto(e.currentTarget.href);
+              }}
+              className="hover:text-teal-300 font-mono transition-colors"
+            >
               <i className="fa-regular fa-envelope text-teal-400 mr-1" /> team.genventures.build@gmail.com
             </a>
             <a
@@ -1768,7 +2197,12 @@ export default function App() {
                           muted={modalVideoMuted}
                           playsInline
                           preload="auto"
+                          onLoadedMetadata={(e) => {
+                            e.currentTarget.muted = modalVideoMuted;
+                            e.currentTarget.play().catch(() => {});
+                          }}
                           onCanPlay={(e) => {
+                            e.currentTarget.muted = modalVideoMuted;
                             e.currentTarget.play().catch(() => {});
                           }}
                           className="w-full h-full object-cover"
@@ -1831,58 +2265,213 @@ export default function App() {
       )}
 
       {/* =========================================================
-           INTERACTIVE MODAL 2: PROJECT ARCHITECTURE DETAILS
+           INTERACTIVE MODAL 2: SERVICE & PROJECT ARCHITECTURE DETAILS
       ========================================================== */}
-      {selectedProject && (
+      {selectedDetail && (
         <div
           className="fixed inset-0 z-[9990] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedProjectKey(null);
+            if (e.target === e.currentTarget) setSelectedDetailKey(null);
           }}
         >
-          <div className="glass-card bg-[#0B1120] border border-teal-400/30 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl">
-            <div className="flex items-start justify-between gap-4 mb-4">
+          <div className="glass-card bg-[#0B1120] border border-teal-400/30 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-[fadeIn_0.2s_ease]">
+            {/* Sticky Header */}
+            <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-white/10 shrink-0 bg-[#0B1120]/95">
               <div>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-teal-400 block mb-1">{selectedProject.tag}</span>
-                <h3 className="font-display font-bold text-xl text-white">{selectedProject.title}</h3>
+                <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-teal-400">
+                    {selectedDetail.tag}
+                  </span>
+                  <span
+                    className={`font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                      selectedDetail.accent === 'amber'
+                        ? 'bg-amber-500/15 text-amber-300 border-amber-400/35'
+                        : selectedDetail.accent === 'rose'
+                        ? 'bg-rose-500/15 text-rose-300 border-rose-400/35'
+                        : selectedDetail.accent === 'emerald'
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35'
+                        : 'bg-teal-500/15 text-teal-300 border-teal-400/35'
+                    }`}
+                  >
+                    {selectedDetail.badge}
+                  </span>
+                </div>
+                <h3 className="font-display font-bold text-xl sm:text-2xl text-white">{selectedDetail.title}</h3>
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedProjectKey(null)}
+                onClick={() => setSelectedDetailKey(null)}
+                aria-label="Close detail modal"
                 className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <i className="fa-solid fa-xmark" />
               </button>
             </div>
-            <p className="text-sm text-slate-300 leading-relaxed mb-5">{selectedProject.desc}</p>
-            <div className="rounded-2xl bg-[#070B14] border border-white/10 p-4 mb-6">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-amber-300 block mb-2">Key Technical Highlights</span>
-              <ul className="space-y-2 text-xs text-slate-300">
-                {selectedProject.bullets.map((bullet, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <i className="fa-solid fa-check text-teal-400 mt-0.5" />
-                    <span>{bullet}</span>
-                  </li>
-                ))}
-              </ul>
+
+            {/* Scrollable Body */}
+            <div className="overflow-y-auto flex-1 p-6 space-y-6">
+              {/* 1. Clear Description + Scope / Use Cases / Outcomes */}
+              <div>
+                <p className="text-sm sm:text-base text-slate-200 leading-relaxed mb-4">{selectedDetail.desc}</p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                  <div className="rounded-2xl bg-[#070B14] border border-white/10 p-4">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-teal-300 flex items-center gap-1.5 mb-2.5">
+                      <i className="fa-solid fa-cubes" /> What&apos;s Included
+                    </span>
+                    <ul className="space-y-2 text-xs text-slate-300 leading-relaxed">
+                      {selectedDetail.includes.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <i className="fa-solid fa-check text-teal-400 mt-0.5 shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-2xl bg-[#070B14] border border-white/10 p-4">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-amber-300 flex items-center gap-1.5 mb-2.5">
+                      <i className="fa-solid fa-compass" /> Real Use Cases
+                    </span>
+                    <ul className="space-y-2 text-xs text-slate-300 leading-relaxed">
+                      {selectedDetail.useCases.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <i className="fa-solid fa-bolt text-amber-400 mt-0.5 shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-2xl bg-[#070B14] border border-white/10 p-4">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-300 flex items-center gap-1.5 mb-2.5">
+                      <i className="fa-solid fa-chart-line" /> Expected Outcomes
+                    </span>
+                    <ul className="space-y-2 text-xs text-slate-300 leading-relaxed">
+                      {selectedDetail.outcomes.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <i className="fa-solid fa-circle-check text-emerald-400 mt-0.5 shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. Interactive Client Requirements Checklist */}
+              <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-amber-300 block">
+                      // Before or Right After Kickoff
+                    </span>
+                    <h4 className="font-display font-bold text-base text-white">Client Requirements Checklist</h4>
+                  </div>
+                  <span className="font-mono text-[11px] text-teal-300 bg-teal-500/10 border border-teal-400/25 px-2.5 py-1 rounded-full">
+                    {Object.values(checkedReqs).filter(Boolean).length} / {selectedDetail.requirements.length} ready
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400 mb-3">
+                  Check off items you already have prepared (anything checked will be included if you pre-fill the project brief):
+                </p>
+                <div className="space-y-2">
+                  {selectedDetail.requirements.map((req, idx) => {
+                    const isChecked = Boolean(checkedReqs[idx]);
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => toggleReqCheck(idx)}
+                        className={`w-full text-left flex items-start gap-3 px-3.5 py-2.5 rounded-xl border text-xs transition-all cursor-pointer ${
+                          isChecked
+                            ? 'bg-teal-500/15 border-teal-400/40 text-white'
+                            : 'bg-[#070B14]/80 border-white/10 text-slate-300 hover:border-white/25'
+                        }`}
+                      >
+                        <span
+                          className={`w-4 h-4 mt-0.5 rounded flex items-center justify-center shrink-0 border ${
+                            isChecked
+                              ? 'bg-teal-400 border-teal-400 text-slate-950'
+                              : 'border-slate-500 text-transparent'
+                          }`}
+                        >
+                          <i className="fa-solid fa-check text-[10px]" />
+                        </span>
+                        <span className="leading-relaxed">{req}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 3. Step-by-Step Project Timeline */}
+              <div className="rounded-2xl bg-[#070B14] border border-white/10 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-cyan-400 block">
+                      // How We Ship
+                    </span>
+                    <h4 className="font-display font-bold text-base text-white">Step-by-Step Project Timeline</h4>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-amber-300 bg-amber-400/10 border border-amber-400/30 px-2.5 py-1 rounded-full">
+                    <i className="fa-solid fa-bolt text-[10px]" /> First Demo in 24 Hours
+                  </span>
+                </div>
+                <ol className="space-y-3">
+                  {TIMELINE_STEPS.map((item) => (
+                    <li
+                      key={item.step}
+                      className="flex items-start gap-3.5 rounded-xl bg-white/[0.03] border border-white/5 p-3"
+                    >
+                      <span className="font-mono text-xs font-bold text-slate-950 bg-gradient-to-br from-teal-300 to-cyan-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0">
+                        {item.step}
+                      </span>
+                      <div>
+                        <p className="font-display font-semibold text-xs sm:text-sm text-white">{item.title}</p>
+                        <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">{item.detail}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
-            <div className="flex items-center justify-end gap-3">
+
+            {/* Sticky Action Footer */}
+            <div className="px-6 py-4 bg-white/[0.03] border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0">
               <button
                 type="button"
-                onClick={() => setSelectedProjectKey(null)}
-                className="px-4 py-2.5 rounded-xl bg-white/5 text-xs font-semibold text-slate-300 hover:bg-white/10 cursor-pointer"
+                onClick={() => prefillBriefFromDetail(selectedDetail)}
+                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-teal-400/40 text-teal-200 font-semibold text-xs inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
-                Close
+                <i className="fa-solid fa-pen-to-square" />
+                <span>Pre-fill Project Brief</span>
               </button>
-              <a
-                href={`https://wa.me/923083020936?text=${encodeURIComponent(selectedProject.waText)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-400 to-cyan-500 text-slate-950 font-semibold text-xs inline-flex items-center gap-2"
-              >
-                <i className="fa-brands fa-whatsapp" />
-                <span>Build Similar Solution</span>
-              </a>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <a
+                  href={`mailto:team.genventures.build@gmail.com?subject=${encodeURIComponent(
+                    selectedDetail.emailSubject
+                  )}&body=${encodeURIComponent(selectedDetail.emailBody)}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openMailto(e.currentTarget.href);
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 font-semibold text-xs inline-flex items-center justify-center gap-2 transition-all"
+                >
+                  <i className="fa-regular fa-envelope text-teal-300" />
+                  <span>Email Studio</span>
+                </a>
+
+                <a
+                  href={`https://wa.me/923083020936?text=${encodeURIComponent(selectedDetail.waText)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-slate-950 font-semibold text-xs inline-flex items-center justify-center gap-2 shadow-lg shadow-teal-500/20 hover:brightness-110 transition-all"
+                >
+                  <i className="fa-brands fa-whatsapp text-sm" />
+                  <span>WhatsApp (+92 308 3020936)</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -1973,6 +2562,10 @@ export default function App() {
               </a>
               <a
                 href="mailto:team.genventures.build@gmail.com?subject=Project%20Inquiry%20%E2%80%94%20GenVentures%20Build"
+                onClick={(e) => {
+                  e.preventDefault();
+                  openMailto(e.currentTarget.href);
+                }}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/40 text-teal-200 font-mono text-[10px] font-semibold transition-colors"
               >
                 <i className="fa-regular fa-envelope" /> Email
